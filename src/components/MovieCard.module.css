@@ -38,3 +38,9 @@
 }
 
 .movieMeta span { margin-inline: 4px; }
+
+/* Mobile catalog spacing */
+@media (max-width: 560px) {
+  .movieCardContent { padding: 12px; }
+  .movieCardContent h3 { font-size: 1.05rem; }
+}

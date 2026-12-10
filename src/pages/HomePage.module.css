@@ -34,3 +34,10 @@
 @media (max-width: 560px) {
   .catalogFilters { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Mobile catalog spacing */
+@media (max-width: 560px) {
+  .catalog { padding-top: 24px; }
+  .catalogFilters { margin-bottom: 16px; }
+  .movieGrid { gap: 12px; }
+}
