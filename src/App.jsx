@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import Banner from './components/Banner';
 import Footer from './components/Footer';
 import Navbar from './components/Navbar';
+import HomePage from './pages/HomePage';
 
 // Các trang của các giai đoạn sau.
 // import MovieDetail from './pages/MovieDetail';
@@ -20,10 +21,7 @@ export default function App() {
           <Route path="/" element={
             <>
               <Banner />
-              <section className="container page" aria-labelledby="catalog-title">
-                <h2 id="catalog-title">Phim tại rạp</h2>
-                <p className="muted">Danh sách phim sẽ có trong bản cập nhật tiếp theo.</p>
-              </section>
+              <HomePage />
             </>
           } />
           {/*

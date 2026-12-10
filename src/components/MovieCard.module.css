@@ -1,0 +1,46 @@
+.movieCard {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.posterFrame {
+  overflow: hidden;
+  background: var(--soft);
+  aspect-ratio: 2 / 3;
+}
+
+.poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.poster[hidden] { display: none; }
+
+.movieCardContent {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+
+.movieCardContent h3,
+.movieCardContent p { margin: 0; }
+
+.movieMeta,
+.movieRelease {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.movieMeta span { margin-inline: 4px; }
+
+/* Mobile catalog spacing */
+@media (max-width: 560px) {
+  .movieCardContent { padding: 12px; }
+  .movieCardContent h3 { font-size: 1.05rem; }
+}
