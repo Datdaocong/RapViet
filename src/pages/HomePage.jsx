@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import MovieCard from '../components/MovieCard';
 import { movies } from '../data/movies';
 import styles from './HomePage.module.css';
@@ -11,32 +12,55 @@ const movieStatuses = [
 const genres = [...new Set(movies.flatMap((movie) => movie.genres))]
   .sort((first, second) => first.localeCompare(second, 'vi'));
 
-const searchableTitle = (value) => value.toLocaleLowerCase('vi')
+const defaultStatus = movieStatuses[0].value;
+const maxSearchLength = 120;
+
+const normalizeSearch = (value) => value.toLocaleLowerCase('vi')
   .normalize('NFD')
   .replace(/\p{M}/gu, '')
-  .replaceAll('đ', 'd');
+  .replaceAll('đ', 'd')
+  .replace(/[^\p{L}\p{N}]+/gu, ' ')
+  .trim();
+
+const movieTitles = new Map(movies.map((movie) => [movie._id, normalizeSearch(movie.title)]));
 
 export default function HomePage() {
-  const [status, setStatus] = useState('NOW_SHOWING');
-  const [search, setSearch] = useState('');
-  const [genre, setGenre] = useState('');
+  const [params] = useSearchParams();
+  const { hash } = useLocation();
+  const navigate = useNavigate();
   const searchInput = useRef(null);
-  const keyword = searchableTitle(search.trim());
+
+  const requestedStatus = params.get('status');
+  const status = movieStatuses.some(({ value }) => value === requestedStatus) ? requestedStatus : defaultStatus;
+  const search = (params.get('search') ?? '').slice(0, maxSearchLength);
+  const requestedGenre = params.get('genre');
+  const genre = genres.includes(requestedGenre) ? requestedGenre : '';
+  const keywords = normalizeSearch(search).split(' ').filter(Boolean);
 
   const filteredMovies = movies.filter((movie) => (
     movie.status === status
       && (!genre || movie.genres.includes(genre))
-      && searchableTitle(movie.title).includes(keyword)
+      && keywords.every((keyword) => movieTitles.get(movie._id).includes(keyword))
   ));
 
+  const updateFilters = (filters, replace = false) => {
+    const next = new URLSearchParams(params);
+    for (const [key, value] of Object.entries(filters)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    if (next.toString() !== params.toString()) {
+      navigate({ search: next.toString(), hash }, { replace });
+    }
+  };
+
   const reset = () => {
-    setSearch('');
-    setGenre('');
+    updateFilters({ search: '', genre: '' });
     searchInput.current?.focus();
   };
 
   return (
-    <section id="lich-chieu" className={`container page ${styles.catalog}`} aria-labelledby="catalog-title">
+    <section id="lich-chieu" className={`container page ${styles.catalog}`} aria-labelledby="catalog-title" tabIndex={-1}>
       <div className={`section-heading ${styles.catalogHeading}`}>
         <h2 id="catalog-title">Phim tại rạp</h2>
         <div className="segmented" role="group" aria-label="Trạng thái phim">
@@ -45,7 +69,7 @@ export default function HomePage() {
               key={value}
               type="button"
               aria-pressed={status === value}
-              onClick={() => setStatus(value)}
+              onClick={() => updateFilters({ status: value === defaultStatus ? '' : value })}
             >
               {label}
             </button>
@@ -62,13 +86,13 @@ export default function HomePage() {
             type="search"
             value={search}
             placeholder="Nhập tên phim"
-            maxLength={120}
-            onChange={(event) => setSearch(event.target.value)}
+            maxLength={maxSearchLength}
+            onChange={(event) => updateFilters({ search: event.target.value }, true)}
           />
         </div>
         <div className="field">
           <label htmlFor="movie-genre">Thể loại</label>
-          <select id="movie-genre" value={genre} onChange={(event) => setGenre(event.target.value)}>
+          <select id="movie-genre" value={genre} onChange={(event) => updateFilters({ genre: event.target.value })}>
             <option value="">Tất cả thể loại</option>
             {genres.map((value) => <option key={value} value={value}>{value}</option>)}
           </select>
@@ -78,13 +102,18 @@ export default function HomePage() {
         )}
       </div>
 
-      {filteredMovies.length ? (
-        <div className={styles.movieGrid}>
-          {filteredMovies.map((movie) => <MovieCard key={movie._id} movie={movie} />)}
-        </div>
-      ) : (
-        <p className={styles.catalogEmpty} role="status">Không tìm thấy phim. Hãy thử đổi bộ lọc.</p>
-      )}
+      <div className={filteredMovies.length ? undefined : styles.catalogEmpty}>
+        <p className={styles.resultSummary} role="status" aria-atomic="true">
+          {filteredMovies.length ? filteredMovies.length + ' phim' : 'Không tìm thấy phim'}
+        </p>
+        {filteredMovies.length ? (
+          <div className={styles.movieGrid}>
+            {filteredMovies.map((movie) => <MovieCard key={movie._id} movie={movie} />)}
+          </div>
+        ) : (
+          <p>Thử đổi từ khóa, chọn trạng thái khác hoặc xóa bộ lọc.</p>
+        )}
+      </div>
     </section>
   );
 }
