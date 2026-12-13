@@ -60,7 +60,7 @@ export default function HomePage() {
   };
 
   return (
-    <section id="lich-chieu" className={`container page ${styles.catalog}`} aria-labelledby="catalog-title">
+    <section id="lich-chieu" className={`container page ${styles.catalog}`} aria-labelledby="catalog-title" tabIndex={-1}>
       <div className={`section-heading ${styles.catalogHeading}`}>
         <h2 id="catalog-title">Phim tại rạp</h2>
         <div className="segmented" role="group" aria-label="Trạng thái phim">
@@ -102,13 +102,18 @@ export default function HomePage() {
         )}
       </div>
 
-      {filteredMovies.length ? (
-        <div className={styles.movieGrid}>
-          {filteredMovies.map((movie) => <MovieCard key={movie._id} movie={movie} />)}
-        </div>
-      ) : (
-        <p className={styles.catalogEmpty} role="status">Không tìm thấy phim. Hãy thử đổi bộ lọc.</p>
-      )}
+      <div className={filteredMovies.length ? undefined : styles.catalogEmpty}>
+        <p className={styles.resultSummary} role="status" aria-atomic="true">
+          {filteredMovies.length ? filteredMovies.length + ' phim' : 'Không tìm thấy phim'}
+        </p>
+        {filteredMovies.length ? (
+          <div className={styles.movieGrid}>
+            {filteredMovies.map((movie) => <MovieCard key={movie._id} movie={movie} />)}
+          </div>
+        ) : (
+          <p>Thử đổi từ khóa, chọn trạng thái khác hoặc xóa bộ lọc.</p>
+        )}
+      </div>
     </section>
   );
 }
