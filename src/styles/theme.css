@@ -1,0 +1,23 @@
+:root {
+  --header-control-line: #838579;
+  --header-hover: #30362e;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #161916;
+  --surface: #202420;
+  --soft: #292e28;
+  --text: #f4f4ed;
+  --muted: #bdc1b5;
+  --line: #484e44;
+  --input-line: #888e81;
+  --accent: #f0c379;
+  --focus: #f2c880;
+  --primary: #f5cb7b;
+  --primary-text: #272218;
+  --primary-hover: #ffdb98;
+  --header: #181b18;
+  --header-muted: #d4d7ce;
+  --gold: #f5cb7b;
+}
